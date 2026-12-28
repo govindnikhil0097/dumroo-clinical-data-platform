@@ -21,7 +21,7 @@ function escapeText(value) {
 
 function setKpi(id, value, state = '') {
   const card = $(id).closest('.kpi-card');
-  card.classList.remove('safe', 'flagged', 'error');
+  card.classList.remove('safe', 'flagged', 'error', 'is-loading');
   if (state) card.classList.add(state);
   $(id).textContent = value;
 }
@@ -33,13 +33,16 @@ function renderFunnel(funnel) {
     return;
   }
   const total = funnel.all_patients && !funnel.all_patients.suppressed ? Number(funnel.all_patients.count) : 0;
-  host.innerHTML = funnelRows.map(([key, label]) => {
+  host.innerHTML = funnelRows.map(([key, label], index) => {
     const step = funnel[key];
     const count = step && !step.suppressed ? Number(step.count) : null;
     const percent = count !== null && total > 0 ? (count / total) * 100 : null;
     const width = percent === null ? 0 : Math.max(2, Math.min(100, percent));
     const percentLabel = percent === null ? 'Hidden' : `${percent.toFixed(1)}%`;
-    return `<div class="funnel-step"><div class="funnel-step-heading"><span class="funnel-label">${label}</span><span class="funnel-metric"><b>${escapeText(countText(step))}</b><span>${escapeText(percentLabel)}</span></span></div><div class="funnel-track"><i style="width:${width}%"></i></div></div>`;
+    const previous = index === 0 ? count : (funnel[funnelRows[index - 1][0]] && !funnel[funnelRows[index - 1][0]].suppressed ? Number(funnel[funnelRows[index - 1][0]].count) : null);
+    const drop = step?.suppressed ? 'Suppressed' : index === 0 ? 'Starting cohort' : (previous !== null && count !== null ? `${Math.max(0, previous - count).toLocaleString()} filtered` : 'Change hidden');
+    const suppressed = Boolean(step?.suppressed);
+    return `<div class="funnel-step${index === funnelRows.length - 1 ? ' answer-step' : ''}${suppressed ? ' is-suppressed' : ''}"><div class="funnel-step-heading"><span class="funnel-label">${label}${index === funnelRows.length - 1 ? ' <span class="answer-marker">Research answer</span>' : ''}</span><span class="funnel-metric"><b>${escapeText(countText(step))}</b><span>${escapeText(percentLabel)}</span></span></div><div class="funnel-track"><i style="width:${width}%"></i></div><span class="funnel-drop">${escapeText(drop)}</span></div>`;
   }).join('');
 }
 
@@ -67,7 +70,7 @@ function renderAudit(audit) {
   }
   $('audit-rows').innerHTML = rows.map((row) => {
     const action = escapeText(actionLabel(row.action));
-    return `<tr><td><span class="rule-name">${escapeText(row.rule_code)}</span><span class="rule-note">${escapeText(row.note || '')}</span></td><td>${escapeText(row.table_name)}.csv</td><td><span class="action-badge ${actionClass(row.action)}">${action}</span></td><td class="row-count">${Number(row.rows_affected || 0).toLocaleString()}</td></tr>`;
+    return `<tr data-action="${escapeText(row.action)}"><td><span class="rule-name">${escapeText(row.rule_code)}</span><span class="rule-note">${escapeText(row.note || '')}</span></td><td>${escapeText(row.table_name)}.csv</td><td><span class="action-badge ${actionClass(row.action)}">${action}</span></td><td class="row-count">${Number(row.rows_affected || 0).toLocaleString()}</td></tr>`;
   }).join('');
 }
 
@@ -77,7 +80,7 @@ function renderRecentActivity(audit) {
     return (priority[a.action] ?? 5) - (priority[b.action] ?? 5);
   });
   const notable = rows.filter((row) => row.action !== 'kept');
-  $('recent-meta').textContent = `${notable.length.toLocaleString()} quality changes`;
+  $('recent-meta').textContent = `${notable.length.toLocaleString()} quality ${notable.length === 1 ? 'change' : 'changes'}`;
   if (!notable.length) {
     $('recent-activity').innerHTML = '<div class="rail-empty">No flagged, rejected, or normalized rows.</div>';
     return;
@@ -111,8 +114,6 @@ async function loadDashboard() {
     if (health.status !== 'ok') throw new Error('The API is not healthy');
     apiStatus.className = 'api-state';
     apiStatus.innerHTML = '<i></i><span>API live</span>';
-    $('rail-api-state').className = 'rail-live';
-    $('rail-api-state').innerHTML = '<i></i><span>Operational</span>';
 
     const answer = dashboard.research_answer;
     setKpi('research-answer', countText(answer), answer?.suppressed ? 'flagged' : '');
@@ -128,12 +129,11 @@ async function loadDashboard() {
     $('clean-breakdown').textContent = `${Number(cleanRows.patients || 0).toLocaleString()} patients · ${Number(cleanRows.conditions || 0).toLocaleString()} cond. · ${Number(cleanRows.medications || 0).toLocaleString()} meds · ${Number(cleanRows.observations || 0).toLocaleString()} obs.`;
 
     const leaks = Number(dashboard.leaks);
-    setKpi('leak-count', Number.isFinite(leaks) ? leaks.toLocaleString() : 'Unavailable', leaks === 0 ? 'safe' : (Number.isFinite(leaks) ? 'error' : ''));
+    setKpi('leak-count', Number.isFinite(leaks) ? leaks.toLocaleString() : 'Unavailable', leaks === 0 ? 'safe' : (Number.isFinite(leaks) && leaks > 0 ? 'error' : ''));
+    $('leak-icon').className = `kpi-icon ${leaks === 0 ? 'green-icon' : (Number.isFinite(leaks) && leaks > 0 ? 'coral-icon' : 'blue-icon')}`;
     const checked = Number(dashboard.ids_checked);
     $('leak-note').textContent = `${Number.isFinite(checked) ? checked.toLocaleString() : '—'} IDs checked · ${Number.isFinite(leaks) ? leaks.toLocaleString() : '—'} leaked`;
-    $('rail-clean-rows').textContent = rowTotal.toLocaleString();
-    $('rail-leaks').textContent = Number.isFinite(leaks) ? leaks.toLocaleString() : 'Unavailable';
-    $('rail-canary').textContent = `${Number.isFinite(checked) ? checked.toLocaleString() : '—'} IDs checked · ${Number.isFinite(leaks) ? leaks.toLocaleString() : '—'} leaked`;
+    $('privacy-canary').textContent = $('leak-note').textContent;
 
     renderAudit(summary.audit);
     renderRecentActivity(summary.audit);
@@ -143,22 +143,19 @@ async function loadDashboard() {
   } catch (error) {
     apiStatus.className = 'api-state offline';
     apiStatus.innerHTML = '<i></i><span>API offline</span>';
-    $('rail-api-state').className = 'rail-live offline';
-    $('rail-api-state').innerHTML = '<i></i><span>Offline</span>';
     setKpi('research-answer', 'Unavailable', 'error');
     setKpi('adult-cohort', 'Unavailable', 'error');
     setKpi('clean-rows', 'Unavailable', 'error');
     setKpi('leak-count', 'Unavailable', 'error');
+    $('leak-icon').className = 'kpi-icon coral-icon';
     $('answer-note').textContent = 'No report is available from the local API';
     $('clean-breakdown').textContent = 'Start the local launcher to load counts';
     $('leak-note').textContent = 'Canary status unavailable';
-    $('rail-clean-rows').textContent = 'Unavailable';
-    $('rail-leaks').textContent = 'Unavailable';
-    $('rail-canary').textContent = 'Canary status unavailable';
-    $('recent-meta').textContent = 'Audit unavailable';
-    $('recent-activity').innerHTML = '<div class="rail-empty">API offline. Activity is unavailable.</div>';
+    $('privacy-canary').textContent = 'Canary status unavailable';
     renderFunnel(null);
     $('audit-meta').textContent = 'Audit unavailable';
+    $('recent-meta').textContent = 'Audit unavailable';
+    $('recent-activity').innerHTML = '<div class="rail-empty">API offline. Activity is unavailable.</div>';
     $('audit-rows').innerHTML = '<tr><td colspan="4" class="empty-cell">API offline. Audit entries are unavailable.</td></tr>';
     const result = $('query-result');
     result.className = 'query-result error';
@@ -174,7 +171,8 @@ async function runQuery() {
   const result = $('query-result');
   if (!params.size) {
     result.className = 'query-result error';
-    result.innerHTML = '<span class="result-icon">!</span><span>Add at least one filter to run a query.</span>';
+    result.className = 'query-result invalid';
+    result.innerHTML = '<span class="result-icon">!</span><span>Invalid query: add at least one filter before running.</span>';
     return;
   }
   result.className = 'query-result loading';
@@ -184,7 +182,7 @@ async function runQuery() {
     const payload = await response.json();
     if (!response.ok) {
       result.className = 'query-result error';
-      result.innerHTML = `<span class="result-icon">!</span><span>HTTP ${response.status}: ${escapeText(payload.detail || 'Query failed')}</span>`;
+      result.innerHTML = `<span class="result-icon">!</span><span>Invalid query (HTTP ${response.status}): ${escapeText(payload.detail || 'Check the filter values and try again.')}</span>`;
       return;
     }
     if (payload.suppressed) {
@@ -237,10 +235,11 @@ sidebarToggle.addEventListener('click', () => {
 $('audit-search').addEventListener('input', (event) => {
   const query = event.currentTarget.value.trim().toLocaleLowerCase();
   const body = $('audit-rows');
-  const rows = [...body.querySelectorAll('tr:not(.search-empty)')];
+  const rows = [...body.querySelectorAll('tr[data-action]')];
+  const filter = document.querySelector('.filter-pill.active')?.dataset.filter || 'all';
   let visible = 0;
   for (const row of rows) {
-    const match = row.textContent.toLocaleLowerCase().includes(query);
+    const match = row.textContent.toLocaleLowerCase().includes(query) && (filter === 'all' || row.dataset.action === filter);
     row.hidden = !match;
     if (match) visible += 1;
   }
@@ -255,6 +254,22 @@ $('audit-search').addEventListener('input', (event) => {
   } else if (empty) {
     empty.remove();
   }
+});
+
+
+document.querySelectorAll('.filter-pill').forEach((button) => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('.filter-pill').forEach((pill) => {
+      const active = pill === button;
+      pill.classList.toggle('active', active);
+      pill.setAttribute('aria-pressed', String(active));
+    });
+    const filter = button.dataset.filter;
+    document.querySelectorAll('#audit-rows tr[data-action]').forEach((row) => {
+      const searchMatch = row.textContent.toLocaleLowerCase().includes($('audit-search').value.trim().toLocaleLowerCase());
+      row.hidden = !searchMatch || (filter !== 'all' && row.dataset.action !== filter);
+    });
+  });
 });
 
 loadDashboard();
