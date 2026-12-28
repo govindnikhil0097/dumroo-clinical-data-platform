@@ -5,10 +5,71 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#edf2f9">
   <title>Mini Clinical Data Platform</title>
+  <script>
+    // Intro defaults match the current temporary demo run. Set liveApi=false to use only these values.
+    window.CLARITY_INTRO_CONFIG = {
+      researchAnswer: 20, t2dMetforminAdults: 30, allPatients: 40,
+      cleanRows: 120, idsChecked: 161, piiLeaks: 0, privacyK: 10,
+      funnel: [40, 30, 30, 30, 20], liveApi: true
+    };
+  </script>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
   <link rel="stylesheet" href="/styles.css?v=20261228-6">
   <script defer src="/app.js?v=20261228-6"></script>
+  <style>
+    :root{--im-canvas:#edf2f9;--im-paper:#fff;--im-teal:#2fb8ac;--im-teal-deep:#168e85;--im-mint:#e6f7f5;--im-emerald:#1d8a4e;--im-amber:#b45309;--im-amber-bg:#fffbeb;--im-ink:#172b4d;--im-secondary:#5a6a85;--im-muted:#94a3b8}
+    html{scroll-behavior:smooth}
+    .im-journey{height:430svh;position:relative;background:var(--im-canvas);isolation:isolate}
+    .im-stage{height:100svh;min-height:680px;position:sticky;top:0;overflow:hidden;background:var(--im-canvas);perspective:1100px;isolation:isolate}
+    .im-stage:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.88) 27%,rgba(255,255,255,.23) 48%,rgba(255,255,255,.02) 70%,rgba(255,255,255,.18) 100%);z-index:1;pointer-events:none}
+    .im-stage:after{content:"";position:absolute;inset:auto 0 0;height:17%;background:linear-gradient(0deg,rgba(237,242,249,.88),transparent);z-index:1;pointer-events:none}
+    #im-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+    .im-topline{position:absolute;z-index:3;left:clamp(22px,5vw,88px);right:clamp(22px,5vw,88px);top:clamp(18px,3vh,34px);display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .im-brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;color:var(--im-ink);font-size:23px;font-weight:760;letter-spacing:-.7px}.im-brand-mark{height:35px;width:35px;border-radius:10px;background:var(--im-teal);display:grid;place-items:center;color:white;font-weight:800;font-size:22px}.im-brand-name span{color:var(--im-teal-deep)}
+    .im-top-note{display:flex;align-items:center;gap:9px;color:var(--im-secondary);font-size:13px;font-weight:600;letter-spacing:.01em}.im-top-note i{width:9px;height:9px;background:var(--im-emerald);border-radius:50%;box-shadow:0 0 0 5px var(--im-mint)}
+    .im-copy{position:absolute;z-index:3;left:clamp(24px,7.2vw,132px);top:50%;width:min(600px,42vw);transform:translateY(-53%);pointer-events:none}
+    .im-kicker{display:flex;align-items:center;gap:10px;margin:0 0 22px;color:var(--im-teal-deep);font-size:12px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}.im-kicker:before{content:"";height:2px;width:30px;background:var(--im-teal)}
+    .im-copy h1{max-width:650px;margin:0;color:var(--im-ink);font-size:clamp(48px,5.9vw,94px);line-height:.98;letter-spacing:-.065em;font-weight:720}.im-copy h1 em{color:var(--im-teal-deep);font-style:normal}.im-deck{max-width:465px;margin:24px 0 0;color:var(--im-secondary);font-size:clamp(16px,1.25vw,19px);line-height:1.55}
+    .im-dataset{display:inline-flex;align-items:center;gap:9px;margin-top:22px;padding:10px 14px;background:rgba(255,255,255,.84);border:1px solid #dce5ee;border-radius:999px;box-shadow:0 5px 18px rgba(15,42,73,.05);color:var(--im-secondary);font-size:13px;font-weight:600;backdrop-filter:blur(12px)}.im-dataset i{height:8px;width:8px;border-radius:50%;background:var(--im-emerald)}
+    .im-scene-caption{position:absolute;z-index:3;left:clamp(24px,7.2vw,132px);bottom:clamp(100px,13vh,145px);display:flex;align-items:center;gap:16px;color:var(--im-secondary);max-width:470px}.im-step-no{font:700 15px ui-monospace,Consolas,monospace;color:var(--im-teal-deep)}.im-caption-rule{height:1px;width:38px;background:#9fcfc9}.im-caption-copy{max-width:360px}.im-caption-copy strong{display:block;color:var(--im-ink);font-size:16px;line-height:1.3}.im-caption-copy span{display:block;margin-top:4px;color:var(--im-secondary);font-size:13px;line-height:1.4}
+    .im-scroll-cue{position:absolute;z-index:3;left:clamp(24px,7.2vw,132px);bottom:34px;display:flex;align-items:center;gap:13px;color:var(--im-muted);font-size:11px;font-weight:700;letter-spacing:.12em}.im-scroll-cue b{height:32px;width:32px;display:grid;place-items:center;border:1px solid #cbd7e3;border-radius:50%;color:var(--im-teal-deep);font-size:17px;font-weight:500}
+    .im-progress{position:absolute;z-index:3;right:clamp(22px,5vw,88px);bottom:35px;display:flex;align-items:center;gap:7px}.im-progress button{height:8px;width:28px;padding:0;border:0;border-radius:999px;background:#cbd6e2;cursor:pointer;transition:width .3s,background .3s}.im-progress button[aria-current=true]{width:53px;background:var(--im-teal-deep)}
+    .im-arrival{position:absolute;z-index:4;right:clamp(24px,7vw,130px);top:50%;width:min(460px,34vw);padding:26px 28px 24px;border:1px solid #dce5ee;border-radius:18px;background:rgba(255,255,255,.92);box-shadow:0 18px 50px rgba(34,63,93,.12);backdrop-filter:blur(18px);transform:translate3d(26px,-44%,0) rotateY(-5deg) scale(.96);clip-path:inset(0 100% 0 0 round 18px);transition:clip-path .38s ease,transform .48s cubic-bezier(.2,.75,.25,1)}.im-stage.is-arrived .im-arrival{clip-path:inset(0 0 0 0 round 18px);transform:translate3d(0,-44%,0) rotateY(-2deg) scale(1)}
+    .im-arrival-kicker{margin:0 0 8px;color:var(--im-teal-deep);font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}.im-arrival h2{margin:0;color:var(--im-ink);font-size:25px;line-height:1.12;letter-spacing:-.04em}.im-arrival>p:not(.im-arrival-kicker){margin:9px 0 18px;color:var(--im-secondary);font-size:13px;line-height:1.45}.im-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.im-kpi{min-width:0;padding:11px 10px 10px;border-radius:9px;background:#f5f8fb;border:1px solid #e5ebf2}.im-kpi strong{display:block;overflow:hidden;text-overflow:ellipsis;color:var(--im-ink);font:700 19px/1.15 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}.im-kpi:first-child strong{color:var(--im-teal-deep)}.im-kpi small{display:block;margin-top:5px;color:var(--im-muted);font-size:10px;line-height:1.2}.im-privacy-pill{display:inline-flex;align-items:center;gap:8px;margin:13px 0 15px;padding:8px 10px;border-radius:7px;background:var(--im-amber-bg);color:var(--im-amber);font-size:12px;font-weight:650}.im-privacy-pill strong{font:750 12px ui-monospace,Consolas,monospace}.im-arrival-button{min-height:45px;display:inline-flex;align-items:center;justify-content:center;gap:13px;padding:0 16px;border-radius:8px;background:var(--im-teal-deep);color:#fff;text-decoration:none;font-size:13px;font-weight:700;box-shadow:0 6px 16px rgba(22,142,133,.18);transition:transform .2s,background .2s}.im-arrival-button:hover{transform:translateY(-2px);background:#0d796f}.im-arrival-button:focus-visible,.im-progress button:focus-visible{outline:3px solid #f0bd5e;outline-offset:3px}
+    .im-safety-note{position:absolute;right:clamp(24px,7vw,130px);bottom:clamp(78px,10vh,110px);z-index:3;max-width:460px;padding:0 2px;color:var(--im-secondary);font-size:11px;line-height:1.45}.im-safety-note strong{color:var(--im-amber)}
+    .im-plain-visual{display:none;position:absolute;z-index:2;right:8vw;top:50%;width:min(42vw,620px);height:min(54vh,470px);transform:translateY(-50%);perspective:850px}.im-plain-sheet{position:absolute;inset:13% 8%;border:1px solid rgba(69,124,141,.38);border-radius:13px;background:linear-gradient(135deg,rgba(255,255,255,.78),rgba(230,247,245,.68));box-shadow:0 22px 45px rgba(32,72,104,.13);transform:rotate(-10deg) translate3d(-28px,-20px,35px)}.im-plain-sheet:nth-child(2){transform:rotate(7deg) translate3d(18px,-8px,10px)}.im-plain-sheet:nth-child(3){transform:rotate(-4deg) translate3d(12px,14px,-15px)}.im-plain-sheet:nth-child(4){transform:rotate(3deg) translate3d(-6px,18px,-34px)}.im-plain-sheet span{display:block;margin:16px;color:var(--im-teal-deep);font:650 13px ui-monospace,Consolas,monospace}.im-static-steps{display:none}
+    @media(max-width:1100px){.im-copy{left:6vw;width:46vw}.im-copy h1{font-size:clamp(46px,7vw,76px)}.im-scene-caption{left:6vw}.im-scroll-cue{left:6vw}.im-arrival{right:5vw;width:42vw}.im-safety-note{right:5vw;width:42vw}.im-plain-visual{right:4vw;width:46vw}}
+    @media(max-width:720px){.im-journey{height:420svh}.im-stage{min-height:620px}.im-stage:before{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.72) 48%,rgba(237,242,249,.42))}.im-topline{left:19px;right:19px;top:16px}.im-brand{font-size:20px}.im-brand-mark{width:31px;height:31px;font-size:19px}.im-top-note{font-size:10px}.im-copy{left:23px;top:17%;width:calc(100% - 46px);transform:none}.im-kicker{font-size:10px;margin-bottom:14px}.im-copy h1{max-width:540px;font-size:clamp(45px,12.5vw,66px)}.im-deck{max-width:390px;margin-top:14px;font-size:15px}.im-dataset{margin-top:13px;font-size:11px;padding:8px 11px}.im-plain-visual{top:61%;right:4vw;width:92vw;height:34vh;max-height:310px;transform:translateY(-35%)}.im-scene-caption{left:24px;bottom:86px;gap:10px;max-width:calc(100% - 48px)}.im-step-no{font-size:13px}.im-caption-rule{width:22px}.im-caption-copy strong{font-size:14px}.im-caption-copy span{font-size:11px}.im-scroll-cue{left:24px;bottom:25px;font-size:9px}.im-scroll-cue b{height:28px;width:28px}.im-progress{right:20px;bottom:27px;gap:4px}.im-progress button{width:13px;height:7px}.im-progress button[aria-current=true]{width:27px}.im-arrival{top:auto;right:16px;left:16px;bottom:82px;width:auto;padding:17px 16px 15px;border-radius:14px;transform:translate3d(0,18px,0) scale(.98);clip-path:inset(0 0 100% 0 round 14px)}.im-stage.is-arrived .im-arrival{transform:translate3d(0,0,0) scale(1);clip-path:inset(0 0 0 0 round 14px)}.im-arrival h2{font-size:21px}.im-arrival>p:not(.im-arrival-kicker){font-size:11px;margin:6px 0 11px}.im-kpis{gap:5px}.im-kpi{padding:8px 6px}.im-kpi strong{font-size:15px}.im-kpi small{font-size:9px}.im-privacy-pill{font-size:10px;margin:9px 0 10px}.im-arrival-button{min-height:42px;width:100%;font-size:12px}.im-safety-note{display:none}}
+    @media(max-height:700px) and (min-width:721px){.im-stage{min-height:600px}.im-copy h1{font-size:clamp(44px,5vw,70px)}.im-arrival{padding:19px 21px}.im-copy{top:48%}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.im-journey{height:auto;min-height:100svh}.im-stage{height:auto;min-height:100svh;position:relative;overflow:visible;padding:90px 22px 30px}.im-stage:before,.im-stage:after,#im-canvas{display:none}.im-copy{position:relative;left:auto;top:auto;width:min(720px,100%);transform:none}.im-plain-visual{display:block;position:relative;top:auto;right:auto;width:min(720px,100%);height:clamp(260px,42vh,420px);margin:26px auto 16px;transform:none}.im-scene-caption{position:relative;left:auto;bottom:auto;margin:12px 0 0}.im-scroll-cue{display:none}.im-progress{position:relative;right:auto;bottom:auto;margin-top:20px}.im-arrival{position:relative;inset:auto;width:min(560px,100%);margin:24px 0 0;transform:none;clip-path:none;backdrop-filter:none}.im-safety-note{position:relative;right:auto;bottom:auto;margin:15px 0 0}.im-static-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:17px}.im-static-steps span{padding:9px 10px;border-radius:7px;background:#fff;border:1px solid #dce5ee;color:var(--im-secondary);font-size:12px}.im-static-steps b{color:var(--im-teal-deep);font-family:ui-monospace,Consolas,monospace}.im-stage.is-arrived .im-arrival{transform:none;clip-path:none}}
+  </style>
+  <style>
+    .im-webgl-fallback .im-arrival{clip-path:none;transform:translate3d(0,-44%,0) rotateY(-2deg) scale(1)}
+    .im-webgl-fallback .im-static-steps{display:grid;position:absolute;z-index:3;right:clamp(24px,7vw,130px);bottom:70px;grid-template-columns:repeat(2,max-content);gap:7px}.im-webgl-fallback .im-static-steps span{padding:8px 10px;border-radius:7px;background:rgba(255,255,255,.88);border:1px solid #dce5ee;color:var(--im-secondary);font-size:11px}.im-webgl-fallback .im-static-steps b{color:var(--im-teal-deep);font-family:ui-monospace,Consolas,monospace}
+    @media(prefers-reduced-motion:reduce){.im-scroll-cue,.im-progress{display:none}}
+  </style>
+  <style>
+    .im-arrival{visibility:hidden}.im-stage.is-arrived .im-arrival,.im-webgl-fallback .im-arrival{visibility:visible}
+    @media(max-width:720px){body{overflow-x:clip}.site-header{min-width:0;padding-left:8px;padding-right:8px}.toolbar-left{min-width:0;flex:1}.search-box{width:min(135px,32vw)}.header-actions{gap:4px}.docs-link{display:none}}
+    @media(max-width:720px){.im-stage.is-arrived .im-copy{top:66px}.im-stage.is-arrived .im-copy h1{font-size:clamp(36px,10vw,44px);max-width:350px}.im-stage.is-arrived .im-deck,.im-stage.is-arrived .im-dataset{display:none}}
+    @media(prefers-reduced-motion:reduce){.im-arrival{visibility:visible}}
+  </style>
 </head>
 <body>
+  <section class="im-journey" id="intro-journey" aria-label="A scroll journey through the clinical data pipeline">
+    <div class="im-stage" id="im-stage" tabindex="0" aria-label="Scroll to follow the four data files through cleaning and privacy checks">
+      <canvas id="im-canvas" aria-hidden="true"></canvas>
+      <div class="im-plain-visual" aria-hidden="true"><div class="im-plain-sheet"><span>patients.csv</span></div><div class="im-plain-sheet"><span>conditions.csv</span></div><div class="im-plain-sheet"><span>medications.csv</span></div><div class="im-plain-sheet"><span>observations.csv</span></div></div>
+      <header class="im-topline"><a class="im-brand" href="#dashboard" aria-label="Clarity, open clinical overview"><span class="im-brand-mark">c</span><span class="im-brand-name">clarity<span>.</span></span></a><span class="im-top-note"><i></i>Synthetic clinical data</span></header>
+      <div class="im-copy"><p class="im-kicker">A clearer path from records to research</p><h1>Clinical insights <em>without exposing patients</em></h1><p class="im-deck">Four connected files move through careful cleaning and privacy checks to become research-ready counts.</p><span class="im-dataset"><i></i>Synthetic dataset · Coherent Data Set (MITRE)</span></div>
+      <div class="im-scene-caption" aria-live="polite"><span class="im-step-no" id="im-step-no">01</span><span class="im-caption-rule"></span><div class="im-caption-copy"><strong id="im-step-title">Four source files</strong><span id="im-step-description">Patients, conditions, medications, and observations begin as separate sheets.</span></div></div>
+      <div class="im-scroll-cue"><span>SCROLL TO FOLLOW THE DATA</span><b aria-hidden="true">↓</b></div>
+      <nav class="im-progress" aria-label="Pipeline stages"><button type="button" aria-label="Stage 1: four CSV files" aria-current="true" data-progress="0"></button><button type="button" aria-label="Stage 2: clean" aria-current="false" data-progress="0.34"></button><button type="button" aria-label="Stage 3: hide identity" aria-current="false" data-progress="0.67"></button><button type="button" aria-label="Stage 4: counts only" aria-current="false" data-progress="1"></button></nav>
+      <div class="im-static-steps" aria-label="Pipeline steps"><span><b>01</b> Four CSV files</span><span><b>02</b> Clean</span><span><b>03</b> Hide identity</span><span><b>04</b> Counts only</span></div>
+      <article class="im-arrival" aria-label="Clinical overview preview"><p class="im-arrival-kicker">Counts only · synthetic dataset</p><h2>One careful pipeline.<br>Clear cohort results.</h2><p>Clean, pseudonymised records support aggregate-only research.</p><div class="im-kpis"><div class="im-kpi"><strong id="im-kpi-answer">20</strong><small>Research answer</small></div><div class="im-kpi"><strong id="im-kpi-cohort">30</strong><small>Adults with T2D + metformin</small></div><div class="im-kpi"><strong id="im-kpi-rows">120</strong><small>Clean rows</small></div></div><div class="im-privacy-pill"><span>k = <strong id="im-kpi-k">10</strong></span><span>·</span><span id="im-kpi-canary">161 IDs checked · 0 leaks</span></div><a class="im-arrival-button" href="#dashboard">Open Clinical Overview <span aria-hidden="true">→</span></a></article>
+      <p class="im-safety-note"><strong>Privacy note:</strong> Pseudonymisation and k = 10 reduce simple small-group disclosure; they do not guarantee zero re-identification.</p>
+    </div>
+  </section>
   <div class="app-shell" id="app-shell">
     <aside class="sidebar" aria-label="Workspace navigation">
       <a class="brand" href="#dashboard" aria-label="Clarity dashboard"><span class="brand-mark">c</span><span class="brand-name">clarity<span>.</span></span></a>
@@ -113,5 +174,142 @@
       <div class="rail-footer"><span class="rail-footer-icon">i</span><span>Only rule-level summaries appear here. Source rows stay hidden.</span></div>
     </aside>
   </div>
+  <script type="module">
+    const CONFIG = window.CLARITY_INTRO_CONFIG;
+    const wrap = document.getElementById('intro-journey');
+    const stage = document.getElementById('im-stage');
+    const canvas = document.getElementById('im-canvas');
+    let THREERef = null;
+    const stageCopy = [
+      ['01','Four source files','Patients, conditions, medications, and observations begin as separate sheets.'],
+      ['02','Clean','Duplicates lift away; dates, units, and medication labels become consistent.'],
+      ['03','Hide identity','Identifiers pass behind the k = 10 privacy gate; a canary scan checks the outputs.'],
+      ['04','Counts only','The cleaned cohort fans into five aggregate steps.']
+    ];
+    function putConfig(data) {
+      const c = {...CONFIG};
+      if (data) {
+        const count = (x, fallback) => x && !x.suppressed && Number.isFinite(Number(x.count)) ? Number(x.count) : fallback;
+        c.researchAnswer = count(data.research_answer, c.researchAnswer);
+        c.allPatients = count(data.funnel?.all_patients, c.allPatients);
+        c.t2dMetforminAdults = count(data.funnel?.and_adult, c.t2dMetforminAdults);
+        c.cleanRows = Object.values(data.clean_rows || {}).reduce((s,n)=>s+(Number(n)||0),0) || c.cleanRows;
+        c.idsChecked = Number(data.ids_checked) || c.idsChecked;
+        c.piiLeaks = Number(data.leaks) || 0;
+        c.privacyK = 10;
+        c.funnel = ['all_patients','metformin','and_diabetes','and_adult','and_hba1c_above_5_7_later'].map((key,i)=>count(data.funnel?.[key], c.funnel?.[i] || 0));
+        if (THREERef && funnel.length) {
+          const names=['All patients','Metformin','Type 2 diabetes','Age 18+ at start','Later HbA1c > 5.7%'];
+          funnel.forEach((g,i)=>{const len=3.65*(c.funnel[i]||0)/(c.funnel[0]||1);const bar=g.children[1];bar.scale.x=len/bar.userData.len;bar.position.x=-(3.65-len)/2;const label=g.children[2];label.material.map.dispose();label.material.map=funnelTexture(THREERef,names[i],c.funnel[i]);});
+        }
+      }
+      document.getElementById('im-kpi-answer').textContent = Number(c.researchAnswer).toLocaleString();
+      document.getElementById('im-kpi-cohort').textContent = Number(c.t2dMetforminAdults).toLocaleString();
+      document.getElementById('im-kpi-rows').textContent = Number(c.cleanRows).toLocaleString();
+      document.getElementById('im-kpi-k').textContent = String(c.privacyK);
+      document.getElementById('im-kpi-canary').textContent = `${Number(c.idsChecked).toLocaleString()} IDs checked · ${Number(c.piiLeaks).toLocaleString()} leaks`;
+      return c;
+    }
+    let config = putConfig(null);
+    if (CONFIG.liveApi) fetch('/dashboard-data').then(async response=>{
+      if(!response.ok) throw new Error('Dashboard data unavailable');
+      config=putConfig(await response.json());
+    }).catch(()=>{});
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let renderer, scene, camera, root, sheets=[], slivers=[], medBars=[], idStrips=[], timeline=[], funnel=[], beam, leakBadge, privacyGate, privacyMark, pmrem;
+    let journeyProgress=0, lastTime=0, visible=false, running=false, fresh=true, width=innerWidth, height=innerHeight;
+    const lerp=(a,b,t)=>a+(b-a)*t;
+    const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+    const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
+    function labelTexture(THREE,title,index){
+      const c=document.createElement('canvas');c.width=900;c.height=560;const x=c.getContext('2d');
+      x.clearRect(0,0,c.width,c.height);x.fillStyle='rgba(255,255,255,.88)';x.fillRect(0,0,900,560);
+      x.fillStyle=['#168e85','#368bff','#168e85','#1d8a4e'][index];x.fillRect(0,0,900,75);
+      x.fillStyle='#fff';x.font='600 34px system-ui, sans-serif';x.fillText(title,34,49);
+      x.strokeStyle='rgba(69,106,133,.22)';x.lineWidth=2;
+      for(let r=0;r<6;r++){x.beginPath();x.moveTo(34,128+r*60);x.lineTo(850-(r%2)*115,128+r*60);x.stroke()}
+      for(let j=0;j<8;j++){x.fillStyle=`rgba(47,184,172,${.07+(j%3)*.025})`;x.fillRect(35+j*100,500,62,11)}
+      const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+    }
+    function funnelTexture(THREE,title,count){
+      const c=document.createElement('canvas');c.width=900;c.height=140;const x=c.getContext('2d');
+      x.fillStyle='#f7f9fc';x.fillRect(0,0,900,140);x.fillStyle='#344e68';x.font='600 39px system-ui, sans-serif';x.fillText(title,12,91);
+      x.textAlign='right';x.fillStyle='#172b4d';x.font='700 43px ui-monospace, Consolas, monospace';x.fillText(Number(count||0).toLocaleString(),880,91);
+      const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+    }
+    function roundedSheet(THREE,title,index){
+      const shape=new THREE.Shape(), w=1.55,h=1.02,r=.1;
+      shape.moveTo(-w+r,-h);shape.lineTo(w-r,-h);shape.quadraticCurveTo(w,-h,w,-h+r);shape.lineTo(w,h-r);shape.quadraticCurveTo(w,h,w-r,h);shape.lineTo(-w+r,h);shape.quadraticCurveTo(-w,h,-w,h-r);shape.lineTo(-w,-h+r);shape.quadraticCurveTo(-w,-h,-w+r,-h);
+      const geo=new THREE.ExtrudeGeometry(shape,{depth:.055,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.025,curveSegments:6});
+      const glass=new THREE.MeshPhysicalMaterial({color:index===1?0xd3edfa:0xe0f4f1,transparent:true,opacity:.76,roughness:.18,metalness:.025,transmission:.24,thickness:.18,clearcoat:.9,clearcoatRoughness:.16,side:THREE.DoubleSide});
+      const group=new THREE.Group();group.rotation.x=-Math.PI/2;
+      const slab=new THREE.Mesh(geo,glass);slab.castShadow=true;slab.receiveShadow=true;group.add(slab);
+      const edge=new THREE.LineSegments(new THREE.EdgesGeometry(geo,28),new THREE.LineBasicMaterial({color:0x8dbfc3,transparent:true,opacity:.58}));group.add(edge);
+      const plane=new THREE.Mesh(new THREE.PlaneGeometry(2.92,1.88),new THREE.MeshBasicMaterial({map:labelTexture(THREE,title,index),transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));plane.position.z=.084;group.add(plane);
+      return group;
+    }
+    function makeScene(THREE,RoomEnvironment){
+      THREERef=THREE;
+      renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+      renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<720?1.5:2));renderer.setSize(innerWidth,innerHeight,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+      scene=new THREE.Scene();scene.background=new THREE.Color(0xedf2f9);
+      camera=new THREE.PerspectiveCamera(39,innerWidth/innerHeight,.1,80);camera.position.set(.5,5.4,13);camera.lookAt(1.4,0,0);
+      const envGen=new THREE.PMREMGenerator(renderer);const env=envGen.fromScene(new RoomEnvironment(THREE),.03);scene.environment=env.texture;pmrem=envGen;
+      scene.add(new THREE.HemisphereLight(0xffffff,0xb6c8d5,1.15));
+      const key=new THREE.DirectionalLight(0xfff8e9,2.1);key.position.set(-4,9,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+      const fill=new THREE.DirectionalLight(0xffffff,.72);fill.position.set(5,6,-5);scene.add(fill);
+      const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0xeaf0f7,roughness:.86}));floor.rotation.x=-Math.PI/2;floor.position.y=-.18;floor.receiveShadow=true;scene.add(floor);
+      const grid=new THREE.GridHelper(30,52,0xd5e0e9,0xe1e8ef);grid.position.y=-.168;grid.material.transparent=true;grid.material.opacity=.37;scene.add(grid);
+      root=new THREE.Group();root.position.x=innerWidth<720?1.55:3.65;scene.add(root);
+      const titles=['patients.csv','conditions.csv','medications.csv','observations.csv'];
+      const starts=[[-3.85,.16,1.12],[-1.25,.28,-1.0],[1.42,.10,.95],[3.85,.34,-.82]];
+      sheets=titles.map((name,i)=>{const s=roundedSheet(THREE,name,i);s.position.set(...starts[i]);s.rotation.y=[-.22,.18,-.1,.24][i];root.add(s);s.userData.start={x:s.position.x,y:s.position.y,z:s.position.z,ry:s.rotation.y};return s});
+      // Thin, data-free fragments suggest duplicate or malformed rows without showing records.
+      for(let i=0;i<13;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.08,.035,.42+(i%4)*.13),new THREE.MeshPhysicalMaterial({color:i%3===0?0x2fb8ac:0xcbd8e3,transparent:true,opacity:.78,roughness:.3}));m.position.set(-3.2+(i%5)*1.45,.14,-1.25+Math.floor(i/5)*.54);m.rotation.y=(i%2?.16:-.12);root.add(m);slivers.push(m);m.userData.start=m.position.clone()}
+      for(let i=0;i<7;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.75,.04,.075),new THREE.MeshStandardMaterial({color:i%2?0x5aa7d6:0x2fb8ac,roughness:.42}));b.position.set(-1.3+(i%4)*.35,.22,-.4+Math.floor(i/4)*.48);b.rotation.y=(i-3)*.14;root.add(b);medBars.push(b);b.userData.start=b.position.clone();b.userData.ry=b.rotation.y}
+      // Abstract ID strips contain no values or names.
+      for(let i=0;i<8;i++){const g=new THREE.Group();const stripe=new THREE.Mesh(new THREE.BoxGeometry(.68,.035,.11),new THREE.MeshStandardMaterial({color:0x7893a7,roughness:.5}));g.add(stripe);for(let j=0;j<5;j++){const mark=new THREE.Mesh(new THREE.BoxGeometry(.025,.012,.095),new THREE.MeshStandardMaterial({color:0x435e73}));mark.position.x=-.24+j*.12;mark.position.y=.025;g.add(mark)}g.position.set(-1.9+(i%4)*1.25,.45,-1.5+Math.floor(i/4)*.65);g.rotation.z=(i%2?.07:-.1);root.add(g);idStrips.push(g);g.userData.start=g.position.clone();g.userData.rot=g.rotation.z}
+      // Shared-shift timelines are parallel rails; each row moves as one visual unit.
+      for(let i=0;i<4;i++){const row=new THREE.Group();for(let j=0;j<3;j++){const mark=new THREE.Mesh(new THREE.BoxGeometry(.42+(j%2)*.18,.045,.1),new THREE.MeshStandardMaterial({color:j===1?0x2fb8ac:0x91c9c4,roughness:.35}));mark.position.x=j*.68;row.add(mark)}row.position.set(-1.1,.45,-1.15+i*.34);row.scale.setScalar(.001);root.add(row);timeline.push(row)}
+      privacyGate=new THREE.Mesh(new THREE.BoxGeometry(3.7,1.8,.13),new THREE.MeshPhysicalMaterial({color:0xffdfa0,transparent:true,opacity:.42,roughness:.18,metalness:.02,transmission:.2,thickness:.35,clearcoat:.9}));privacyGate.position.set(0,1.0,-2.2);privacyGate.scale.setScalar(.001);root.add(privacyGate);
+      privacyMark=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.36),new THREE.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=500;c.height=180;const x=c.getContext('2d');x.fillStyle='#fffaf0';x.fillRect(0,0,500,180);x.fillStyle='#a45a0a';x.font='700 70px ui-monospace, monospace';x.fillText('k = 10',95,113);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})(),transparent:true}));privacyMark.position.set(0,1.03,-2.12);privacyMark.scale.setScalar(.001);root.add(privacyMark);
+      beam=new THREE.Mesh(new THREE.BoxGeometry(.06,1.5,.1),new THREE.MeshBasicMaterial({color:0x24b77c}));beam.position.set(-2,1.0,-2.03);root.add(beam);
+      leakBadge=new THREE.Group();const badge=new THREE.Mesh(new THREE.BoxGeometry(1.18,.38,.08),new THREE.MeshStandardMaterial({color:0xe6f7ed,roughness:.42}));leakBadge.add(badge);const btxt=document.createElement('canvas');btxt.width=500;btxt.height=150;const bx=btxt.getContext('2d');bx.fillStyle='#e6f7ed';bx.fillRect(0,0,500,150);bx.fillStyle='#1d8a4e';bx.font='700 68px system-ui';bx.fillText('0 leaks',100,96);const btex=new THREE.CanvasTexture(btxt);btex.colorSpace=THREE.SRGBColorSpace;const label=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.33),new THREE.MeshBasicMaterial({map:btex,transparent:true}));label.position.z=.05;leakBadge.add(label);leakBadge.position.set(1.0,1.85,-2.0);leakBadge.scale.setScalar(.001);root.add(leakBadge);
+      const names=['All patients','Metformin','Type 2 diabetes','Age 18+ at start','Later HbA1c > 5.7%'];
+      const colors=[0x2fb8ac,0x2fb8ac,0x2fb8ac,0x2fb8ac,0x1d8a4e];
+      funnel=names.map((name,i)=>{const group=new THREE.Group();const len=3.4*(config.funnel?.[i]||[40,30,30,30,20][i])/(config.funnel?.[0]||40);const track=new THREE.Mesh(new THREE.BoxGeometry(3.65,.035,.19),new THREE.MeshStandardMaterial({color:0xe6edf3,roughness:.8}));track.position.x=0;group.add(track);const bar=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.12,len),.07,.2),new THREE.MeshPhysicalMaterial({color:colors[i],roughness:.34,clearcoat:.3}));bar.position.x=-(3.65-len)/2;bar.position.y=.04;bar.userData.len=len;group.add(bar);const tex=funnelTexture(THREE,name,config.funnel?.[i]||[40,30,30,30,20][i]);const lbl=new THREE.Mesh(new THREE.PlaneGeometry(3.65,.45),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));lbl.rotation.x=-Math.PI/2;lbl.position.set(0,.08,.24);group.add(lbl);group.position.set(0,.42,-.85+i*.66);root.add(group);group.scale.set(.001,.001,.001);return group});
+    }
+    function draw(progress,dt){
+      const p=progress, align=smooth(.02,.32,p), privacy=smooth(.34,.67,p), counts=smooth(.67,.98,p);
+      // One physical forward push with a restrained orbit; no wheel interception.
+      camera.position.x=lerp(.5,2.0,p)+Math.sin(p*Math.PI*1.25)*.42;
+      camera.position.y=lerp(5.4,4.2,p);camera.position.z=lerp(13,7.1,p);
+      camera.lookAt(lerp(1.4,1.9,p),lerp(0,.35,p),lerp(0,-.9,p));
+      sheets.forEach((s,i)=>{const x=lerp(s.userData.start.x,[-.32,-.1,.12,.34][i],align);const z=lerp(s.userData.start.z,0,align);s.position.set(x,lerp(s.userData.start.y,.12+i*.055,align),z);s.rotation.y=lerp(s.userData.start.ry,0,align);s.scale.setScalar(lerp(1,1-privacy*.84,privacy));});
+      slivers.forEach((m,i)=>{const t=smooth(.13+(i%3)*.015,.42, p);m.position.y=m.userData.start.y+t*(.65+(i%4)*.12);m.position.x=m.userData.start.x+(i%2?1:-1)*t*.65;m.scale.set(1-t*.95,1-t,1-t*.95)});
+      medBars.forEach((b,i)=>{const t=smooth(.12,.34,p);b.position.x=lerp(b.userData.start.x,-1.05+(i%4)*.72,t);b.position.z=lerp(b.userData.start.z,-.4+Math.floor(i/4)*.34,t);b.rotation.y=lerp(b.userData.ry,0,t)});
+      idStrips.forEach((g,i)=>{const t=smooth(.36+(i%3)*.008,.64,p);g.position.set(g.userData.start.x+(i%2?1:-1)*t*.85,lerp(g.userData.start.y,.15,t),lerp(g.userData.start.z,-2.6,t));g.rotation.z=lerp(g.userData.rot,(i%2?1:-1)*1.1,t);const q=1-t*.94;g.scale.set(q,q,q)});
+      timeline.forEach((g,i)=>{const t=smooth(.38,.62,p);g.position.x=lerp(-1.1,.15,t);g.position.z=lerp(-1.15+i*.34,-.62+i*.35,t);g.position.y=.43+t*.1;g.scale.setScalar(t)});
+      const gateProgress=smooth(.28,.43,p);privacyGate.scale.setScalar(gateProgress);privacyMark.scale.setScalar(gateProgress);
+      beam.position.x=lerp(-2.05,2.05,smooth(.48,.64,p));beam.scale.y=1+smooth(.47,.65,p)*.3;beam.visible=p>.46&&p<.68;
+      leakBadge.scale.setScalar(smooth(.57,.69,p));
+      funnel.forEach((g,i)=>{const enter=smooth(.69,.89,p);g.scale.set(Math.max(.001,enter),Math.max(.001,enter),Math.max(.001,enter));g.position.y=.42+Math.sin(p*8+i*.35)*.015*enter});
+      root.rotation.y=lerp(-.04,.045,p);
+      stage.classList.toggle('is-arrived',p>.82);
+      const active=p<.24?0:p<.5?1:p<.74?2:3;document.getElementById('im-step-no').textContent=stageCopy[active][0];document.getElementById('im-step-title').textContent=stageCopy[active][1];document.getElementById('im-step-description').textContent=stageCopy[active][2];
+      document.querySelectorAll('.im-progress button').forEach((b,i)=>b.setAttribute('aria-current',String(i===active)));
+      renderer.render(scene,camera);
+    }
+    function frame(now){if(!visible||!renderer){running=false;return}const r=wrap.getBoundingClientRect();const target=clamp(-r.top/Math.max(1,r.height-innerHeight));const dt=Math.min(.05,Math.max(0,(now-lastTime)/1000));lastTime=now;if(reduced.matches)journeyProgress=Math.round(target*3)/3;else if(fresh)journeyProgress=target;else journeyProgress+=(target-journeyProgress)*(1-Math.exp(-6*dt));fresh=false;draw(journeyProgress,dt);requestAnimationFrame(frame)}
+    function startLoop(){if(visible&&renderer&&!running){running=fresh=true;lastTime=performance.now();requestAnimationFrame(frame)}}
+    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)startLoop()},{threshold:0});observer.observe(wrap);
+    const resize=()=>{if(!renderer)return;width=innerWidth;height=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,width<720?1.5:2));renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix()};addEventListener('resize',resize,{passive:true});
+    document.querySelectorAll('.im-progress button').forEach(button=>button.addEventListener('click',()=>{const r=wrap.getBoundingClientRect();const top=scrollY+r.top+Number(button.dataset.progress)*(r.height-innerHeight);scrollTo({top,behavior:reduced.matches?'auto':'smooth'})}));
+    stage.addEventListener('keydown',event=>{if(!['ArrowDown','ArrowUp','PageDown','PageUp',' '].includes(event.key))return;event.preventDefault();const direction=event.key==='ArrowUp'||event.key==='PageUp'?-1:1;scrollBy({top:direction*innerHeight*.72,behavior:reduced.matches?'auto':'smooth'})});
+    if(reduced.matches){stage.classList.add('is-arrived');document.getElementById('im-step-no').textContent='01–04';document.getElementById('im-step-title').textContent='From four files to safe counts';document.getElementById('im-step-description').textContent='A static overview is shown because reduced motion is enabled.'}
+    else {const fallback=()=>{canvas.style.display='none';document.querySelector('.im-plain-visual').style.display='block';stage.classList.add('im-webgl-fallback');document.getElementById('im-step-no').textContent='01–04';document.getElementById('im-step-title').textContent='From four files to safe counts';document.getElementById('im-step-description').textContent='The complete pipeline summary is available below.'};const fallbackTimer=setTimeout(fallback,8000);try{const THREE=await import('three');const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');makeScene(THREE,RoomEnvironment);document.querySelector('.im-plain-visual').style.display='none';clearTimeout(fallbackTimer);startLoop()}catch(error){clearTimeout(fallbackTimer);fallback();}}
+    addEventListener('pagehide',()=>{observer.disconnect();removeEventListener('resize',resize);if(renderer){renderer.dispose();pmrem?.dispose()}},{once:true});
+  </script>
 </body>
 </html>
