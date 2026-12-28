@@ -9,7 +9,13 @@ Answer to the research question on the provided data: **66**.
 ## Run (one command, any folder with the same layout)
     python run.py --data-dir "<folder with the 4 CSVs>"
 
-Options: `--out-dir out` (default), `--serve` (start the API on http://127.0.0.1:8000, docs at /docs).
+To serve the local dashboard and aggregate API together:
+
+    python run.py --data-dir "<folder with the 4 CSVs>" --serve
+
+Then open http://127.0.0.1:8000/ for the dashboard or http://127.0.0.1:8000/docs for the API.
+
+Options: `--out-dir out` (default), `--serve` (start the API and dashboard on http://127.0.0.1:8000).
 
 Outputs: `out/clinical.duckdb` (clean, pseudonymised) and `out/report.json` (answer, row counts, audit, leak check).
 

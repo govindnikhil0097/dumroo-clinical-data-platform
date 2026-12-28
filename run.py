@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 import duckdb
+from fastapi.staticfiles import StaticFiles
 
 from src.canary import scan
 from src.ingest import ingest
@@ -49,6 +50,27 @@ def run(data_dir, out_dir):
     return report, db_path
 
 
+def create_web_app(db_path, web_dir=None):
+    """Create the aggregate API with its local dashboard mounted at the root."""
+    report_path = Path(db_path).with_name("report.json")
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    app = create_app(db_path)
+
+    @app.get("/dashboard-data")
+    def dashboard_data():
+        # Only expose precomputed aggregate dashboard fields, never the full report/audit notes.
+        return {
+            "research_answer": report["research_answer"],
+            "funnel": report["funnel"],
+            "clean_rows": report["clean_rows"],
+            "ids_checked": report["canary"]["identifiers_checked"],
+            "leaks": report["canary"]["leaks"],
+        }
+
+    app.mount("/", StaticFiles(directory=web_dir or Path(__file__).parent / "web", html=True), name="web")
+    return app
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--data-dir", required=True)
@@ -59,4 +81,4 @@ if __name__ == "__main__":
     print(json.dumps(report, indent=2))
     if args.serve:
         import uvicorn
-        uvicorn.run(create_app(db_path), host="127.0.0.1", port=8000)
+        uvicorn.run(create_web_app(db_path), host="127.0.0.1", port=8000)

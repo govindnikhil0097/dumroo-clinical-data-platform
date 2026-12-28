@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf2f9">
+  <title>Mini Clinical Data Platform</title>
+  <link rel="stylesheet" href="/styles.css?v=20261228-6">
+  <script defer src="/app.js?v=20261228-6"></script>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <a class="brand" href="#dashboard" aria-label="Clarity dashboard"><span class="brand-mark">c</span><span class="brand-name">clarity<span>.</span></span></a>
+      <div class="side-caption">WORKSPACE</div>
+      <nav class="side-nav">
+        <a class="side-link active" href="#dashboard"><span class="side-icon">▦</span><span class="side-label">Dashboard</span><span class="side-chevron">›</span></a>
+        <a class="side-link" href="#research"><span class="side-icon">◇</span><span class="side-label">Research question</span></a>
+        <a class="side-link" href="#query"><span class="side-icon">⌕</span><span class="side-label">Query builder</span></a>
+        <a class="side-link" href="#audit"><span class="side-icon">≡</span><span class="side-label">Audit table</span></a>
+      </nav>
+      <div class="side-bottom">
+        <div class="privacy-card"><span class="privacy-icon">✓</span><div><strong>Privacy guard</strong><p>Counts under 10<br>stay hidden.</p></div></div>
+        <div class="dataset-chip"><i></i><span>Coherent synthetic data</span></div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="site-header">
+        <div class="toolbar-left">
+          <button class="menu-button" id="sidebar-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="true">☰</button>
+          <label class="search-box"><span aria-hidden="true">⌕</span><input id="audit-search" type="search" placeholder="Search audit rules" aria-label="Search audit rules"></label>
+        </div>
+        <div class="header-actions">
+          <span class="api-state loading" id="api-status"><i></i><span>API loading</span></span>
+          <a class="docs-link" href="/docs" target="_blank" rel="noreferrer">API docs <span aria-hidden="true">↗</span></a>
+          <span class="avatar" aria-label="Research workspace">R</span>
+        </div>
+      </header>
+
+      <main class="page" id="dashboard">
+        <div class="workspace-heading"><div><h1>Clinical overview</h1><p>Research results and privacy-safe cohort exploration.</p></div><span class="dataset-badge"><i></i> Synthetic dataset</span></div>
+
+        <section class="overview-grid" aria-label="Research overview">
+          <div class="kpi-grid" aria-label="Research and data quality summary">
+            <article class="kpi-card answer-card"><div class="kpi-card-top"><span class="kpi-label">RESEARCH ANSWER</span><span class="kpi-icon teal-icon">◇</span></div><div class="kpi-value" id="research-answer">Loading…</div><div class="kpi-foot" id="answer-note">Waiting for the local report</div></article>
+            <article class="kpi-card"><div class="kpi-card-top"><span class="kpi-label">ADULTS WITH T2D ON METFORMIN</span><span class="kpi-icon blue-icon">⌁</span></div><div class="kpi-value" id="adult-cohort">Loading…</div><div class="kpi-foot">At least 18 on first metformin date</div></article>
+            <article class="kpi-card"><div class="kpi-card-top"><span class="kpi-label">CLEAN ROWS</span><span class="kpi-icon green-icon">▤</span></div><div class="kpi-value" id="clean-rows">Loading…</div><div class="kpi-foot" id="clean-breakdown">Across four cleaned CSV tables</div></article>
+            <article class="kpi-card"><div class="kpi-card-top"><span class="kpi-label">PII LEAKS</span><span class="kpi-icon coral-icon">✓</span></div><div class="kpi-value" id="leak-count">Loading…</div><div class="kpi-foot" id="leak-note">Canary scan status loading</div></article>
+          </div>
+
+          <article class="panel question-panel" id="research" aria-labelledby="research-title">
+            <div class="panel-heading"><div><div class="eyebrow">RESEARCH QUESTION</div><h2 id="research-title">What does the cohort show?</h2></div><span class="question-tag">RQ 01</span></div>
+            <p class="research-question">Among patients with type 2 diabetes who were aged 18 or older when they first started metformin, how many had at least one HbA1c above 5.7% after the first metformin date?</p>
+            <div class="criteria-list"><span>Type 2 diabetes</span><span>18+ at first start</span><span>Later HbA1c &gt; 5.7%</span></div>
+            <div class="question-foot"><span><b>k = 10</b> minimum privacy threshold</span><a href="/research-question" target="_blank" rel="noreferrer">Research API ↗</a></div>
+          </article>
+        </section>
+
+        <section class="work-grid" aria-label="Explore the cohort">
+          <article class="panel funnel-panel" aria-labelledby="funnel-title">
+            <div class="panel-heading"><div><div class="eyebrow">COHORT BREAKDOWN</div><h2 id="funnel-title">Funnel</h2></div><span class="panel-tag">Percent of all patients</span></div>
+            <div class="funnel-list" id="funnel-list"><div class="loading-message">Loading funnel counts…</div></div>
+          </article>
+
+          <article class="panel query-panel" id="query" aria-labelledby="query-title">
+            <div class="panel-heading"><div><div class="eyebrow">SAFE AGGREGATE QUERIES</div><h2 id="query-title">Query builder</h2></div><span class="query-mark" aria-hidden="true">⌕</span></div>
+            <p class="panel-subtitle">Try a cohort count. Small groups are refused automatically.</p>
+            <div class="example-actions"><button class="example-button" type="button" data-query="metformin">Metformin users</button><button class="example-button warn-button" type="button" data-query="single">Single someone out</button></div>
+            <form id="query-form" class="query-form">
+              <label>Condition code<input name="condition_code" placeholder="e.g. 44054006" autocomplete="off"></label>
+              <label>Medication<input name="medication" placeholder="e.g. metformin" autocomplete="off"></label>
+              <div class="form-row"><label>Lab code<input name="lab_code" placeholder="e.g. 4548-4" autocomplete="off"></label><label>Lab value range<span class="range-inputs"><input name="lab_min" type="number" step="any" placeholder="Min"><span>to</span><input name="lab_max" type="number" step="any" placeholder="Max"></span></label></div>
+              <div class="form-row"><label>Age range<span class="range-inputs"><input name="min_age" type="number" min="0" placeholder="Min"><span>to</span><input name="max_age" type="number" min="0" placeholder="Max"></span></label><div></div></div>
+              <div class="form-actions"><button class="clear-button" type="reset">Clear</button><button class="run-button" type="submit">Run query <span>→</span></button></div>
+            </form>
+            <div class="query-result loading" id="query-result" role="status" aria-live="polite"><span class="result-icon">…</span><span>Loading query controls…</span></div>
+          </article>
+        </section>
+
+        <section class="pipeline-strip" aria-label="Data pipeline">
+          <div class="pipeline-label"><span class="eyebrow">PIPELINE</span><strong>From source to safe counts</strong></div>
+          <div class="pipeline-step"><span class="step-number">01</span><strong>4 CSV files</strong></div><span class="pipeline-arrow">›</span>
+          <div class="pipeline-step"><span class="step-number">02</span><strong>Clean</strong></div><span class="pipeline-arrow">›</span>
+          <div class="pipeline-step"><span class="step-number">03</span><strong>Hide identity</strong></div><span class="pipeline-arrow">›</span>
+          <div class="pipeline-step final-step"><span class="step-number">04</span><strong>Counts only</strong></div>
+        </section>
+
+        <section class="panel audit-panel" id="audit" aria-labelledby="audit-title">
+          <div class="panel-heading"><div><div class="eyebrow">TRACEABLE QUALITY CHECKS</div><h2 id="audit-title">Audit table</h2></div><span class="audit-meta" id="audit-meta">Loading audit entries…</span></div>
+          <div class="table-wrap"><table><thead><tr><th>RULE</th><th>FILE</th><th>ACTION</th><th class="rows-heading">ROWS</th></tr></thead><tbody id="audit-rows"><tr><td colspan="4" class="empty-cell">Loading audit entries…</td></tr></tbody></table></div>
+          <div class="audit-foot"><span>Rule-level summaries only; no source rows or identities are displayed.</span><a href="/summary" target="_blank" rel="noreferrer">Summary API ↗</a></div>
+        </section>
+        <footer class="page-footer"><span>Mini Clinical Data Platform</span><span>Data: Coherent Data Set, MITRE, CC BY 4.0.</span></footer>
+      </main>
+    </div>
+
+    <aside class="right-rail" aria-label="Dataset status and recent activity">
+      <section class="rail-status-section">
+        <div class="rail-title-row"><h2>Dataset status</h2><span class="rail-live" id="rail-api-state"><i></i><span>Loading</span></span></div>
+        <div class="rail-stats"><article><span>CLEAN ROWS</span><strong id="rail-clean-rows">Loading…</strong></article><article><span>PII LEAKS</span><strong id="rail-leaks">Loading…</strong></article></div>
+      </section>
+      <section class="rail-section privacy-rail">
+        <div class="rail-section-title"><span class="rail-section-icon teal-rail-icon">✓</span><h2>Privacy guard</h2></div>
+        <div class="privacy-threshold"><span>Minimum group size</span><strong>k = 10</strong></div>
+        <p id="rail-canary">Canary proof loading…</p>
+      </section>
+      <section class="rail-section activity-rail">
+        <div class="rail-section-title"><span class="rail-section-icon blue-rail-icon">≡</span><h2>Recent quality activity</h2></div>
+        <span class="recent-meta" id="recent-meta">Loading audit summary…</span>
+        <div id="recent-activity" class="recent-activity"><div class="rail-loading">Loading activity…</div></div>
+      </section>
+      <div class="rail-footer"><span class="rail-footer-icon">i</span><span>Only rule-level summaries appear here. Source rows stay hidden.</span></div>
+    </aside>
+  </div>
+</body>
+</html>
