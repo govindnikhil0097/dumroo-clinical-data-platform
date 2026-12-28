@@ -14,10 +14,10 @@
     };
   </script>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
-  <link rel="stylesheet" href="/styles.css?v=20261228-7">
-  <script defer src="/app.js?v=20261228-6"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261228-9">
+  <script defer src="/app.js?v=20261228-8"></script>
   <style>
-    :root{--im-canvas:#edf2f9;--im-paper:#fff;--im-teal:#2fb8ac;--im-teal-deep:#168e85;--im-mint:#e6f7f5;--im-emerald:#1d8a4e;--im-amber:#b45309;--im-amber-bg:#fffbeb;--im-ink:#172b4d;--im-secondary:#5a6a85;--im-muted:#94a3b8}
+    :root{--im-canvas:#eaf1f7;--im-paper:#fff;--im-teal:#2fb8ac;--im-teal-deep:#0f766e;--im-mint:#e3f5f3;--im-emerald:#1d8a4e;--im-amber:#b45309;--im-amber-bg:#fffbeb;--im-ink:#172b4d;--im-secondary:#5a6a85;--im-muted:#94a3b8}
     html{scroll-behavior:smooth}
     .im-journey{height:430svh;position:relative;background:var(--im-canvas);isolation:isolate}
     .im-stage{height:100svh;min-height:680px;position:sticky;top:0;overflow:hidden;background:var(--im-canvas);perspective:1100px;isolation:isolate}
@@ -58,7 +58,7 @@
 <body>
   <section class="im-journey" id="intro-journey" aria-label="A scroll journey through the clinical data pipeline">
     <div class="im-stage" id="im-stage" tabindex="0" aria-label="Scroll to follow the four data files through cleaning and privacy checks">
-      <canvas id="im-canvas" aria-hidden="true"></canvas>
+      <div class="im-ambient" aria-hidden="true"></div><canvas id="im-canvas" aria-hidden="true"></canvas>
       <div class="im-plain-visual" aria-hidden="true"><div class="im-plain-sheet"><span>patients.csv</span></div><div class="im-plain-sheet"><span>conditions.csv</span></div><div class="im-plain-sheet"><span>medications.csv</span></div><div class="im-plain-sheet"><span>observations.csv</span></div></div>
       <header class="im-topline"><a class="im-brand" href="#dashboard" aria-label="Clarity, open clinical overview"><span class="im-brand-mark">c</span><span class="im-brand-name">clarity<span>.</span></span></a><span class="im-top-note"><i></i>Synthetic · MITRE Coherent Data Set</span></header>
       <div class="im-copy"><p class="im-kicker">A clearer path from records to research</p><h1>Clinical insights <em>without exposing patients</em></h1><p class="im-deck">Four connected files move through careful cleaning and privacy checks to become research-ready counts.</p></div>
@@ -74,10 +74,10 @@
       <a class="brand" href="#dashboard" aria-label="Clarity dashboard"><span class="brand-mark">c</span><span class="brand-name">clarity<span>.</span></span></a>
       <div class="side-caption">WORKSPACE</div>
       <nav class="side-nav">
-        <a class="side-link active" href="#dashboard"><span class="side-icon">▦</span><span class="side-label">Dashboard</span><span class="side-chevron">›</span></a>
-        <a class="side-link" href="#research"><span class="side-icon">◇</span><span class="side-label">Research question</span></a>
-        <a class="side-link" href="#query"><span class="side-icon">⌕</span><span class="side-label">Query builder</span></a>
-        <a class="side-link" href="#audit"><span class="side-icon">≡</span><span class="side-label">Audit table</span></a>
+        <a class="side-link active" href="#dashboard"><span class="side-icon">▦</span><span class="side-label">Dashboard</span><span class="side-chevron" aria-hidden="true">›</span></a>
+        <a class="side-link" href="#research"><span class="side-icon">◇</span><span class="side-label">Research question</span><span class="side-chevron" aria-hidden="true">›</span></a>
+        <a class="side-link" href="#query"><span class="side-icon">⌕</span><span class="side-label">Query builder</span><span class="side-chevron" aria-hidden="true">›</span></a>
+        <a class="side-link" href="#audit"><span class="side-icon">≡</span><span class="side-label">Audit table</span><span class="side-chevron" aria-hidden="true">›</span></a>
       </nav>
       <div class="side-bottom">
 
@@ -95,12 +95,19 @@
           <span class="api-state loading" id="api-status"><i></i><span>API loading</span></span>
           <details class="privacy-popover" id="privacy-popover"><summary><span class="privacy-summary-icon">✓</span><span>Privacy guard</span><span class="privacy-summary-k">k = <b class="im-k-value">—</b></span></summary><div class="privacy-details"><strong>Small groups stay hidden</strong><p>Counts under 10 are suppressed. Complementary groups of 1–9 are also withheld. IDs are pseudonymised; this prototype has no login or rate limits.</p><span id="privacy-canary">Canary scan loading…</span></div></details>
           <a class="docs-link" href="/docs" target="_blank" rel="noreferrer">API docs <span aria-hidden="true">↗</span></a>
-          <span class="avatar" aria-label="Research workspace">R</span>
+          <div class="session-menu">
+            <button class="avatar" id="session-toggle" type="button" aria-label="Open local session details" aria-haspopup="dialog" aria-expanded="false">R</button>
+            <section class="session-popover" id="session-popover" role="dialog" aria-labelledby="session-title" hidden>
+              <header class="session-heading"><span class="session-avatar" aria-hidden="true">R</span><span><strong id="session-title">Local Researcher</strong><small>Read-only session</small></span></header>
+              <dl class="session-details"><div><dt>Access scope</dt><dd>Aggregate counts only (k ≥ 10)</dd></div><div><dt>Auth mode</dt><dd>Localhost session · No sign-in required</dd></div><div><dt>Data source</dt><dd>MITRE Coherent Data Set (CC BY 4.0)</dd></div></dl>
+              <nav class="session-links" aria-label="Session quick links"><a href="/docs" target="_blank" rel="noreferrer">API docs (/docs) ↗</a><a href="#privacy-popover" id="session-privacy-link">Privacy note</a></nav>
+            </section>
+          </div>
         </div>
       </header>
 
-      <main class="page" id="dashboard">
-        <div class="workspace-heading"><div><h1>Clinical overview</h1><p>Research results and privacy-safe cohort exploration.</p></div><span class="dataset-badge"><i></i> Synthetic dataset</span></div>
+      <main class="page" id="main-content">
+        <div class="workspace-heading" id="dashboard"><div><h1>Clinical overview</h1><p>Research results and privacy-safe cohort exploration.</p></div><span class="dataset-badge"><i></i> Synthetic dataset</span></div>
 
         <section class="overview-grid" aria-label="Research overview">
           <div class="kpi-grid" aria-label="Research and data quality summary">

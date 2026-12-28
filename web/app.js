@@ -92,15 +92,98 @@ function renderRecentActivity(audit) {
   }).join('');
 }
 
+const sectionLinks = [...document.querySelectorAll('.side-link')];
+const observedSections = sectionLinks.map((link) => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+let scrollspyLockedUntil = 0;
+let scrollspyFrame = 0;
+
 function setActiveNavigation(hash) {
   const target = hash || '#dashboard';
-  document.querySelectorAll('.side-link').forEach((link) => {
+  sectionLinks.forEach((link) => {
     const active = link.getAttribute('href') === target;
     link.classList.toggle('active', active);
-    if (active) link.setAttribute('aria-current', 'page');
+    if (active) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   });
 }
+
+function updateScrollspy() {
+  scrollspyFrame = 0;
+  if (Date.now() < scrollspyLockedUntil || !observedSections.length) return;
+  const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 3;
+  if (atBottom) {
+    setActiveNavigation('#audit');
+    return;
+  }
+  const activationLine = Math.min(190, Math.max(105, window.innerHeight * 0.22));
+  let active = observedSections[0];
+  for (const section of observedSections) {
+    if (section.getBoundingClientRect().top <= activationLine) active = section;
+    else break;
+  }
+  setActiveNavigation(`#${active.id}`);
+}
+
+function queueScrollspy() {
+  if (!scrollspyFrame) scrollspyFrame = window.requestAnimationFrame(updateScrollspy);
+}
+
+if ('IntersectionObserver' in window) {
+  const sectionObserver = new IntersectionObserver(queueScrollspy, {
+    root: null,
+    rootMargin: '-12% 0px -62% 0px',
+    threshold: [0, 0.01, 0.25, 0.6, 1]
+  });
+  observedSections.forEach((section) => sectionObserver.observe(section));
+}
+
+sectionLinks.forEach((link) => {
+  link.addEventListener('click', (event) => {
+    const target = document.querySelector(link.getAttribute('href'));
+    if (!target) return;
+    event.preventDefault();
+    setActiveNavigation(link.getAttribute('href'));
+    history.pushState(null, '', link.getAttribute('href'));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollspyLockedUntil = Date.now() + (reducedMotion ? 80 : 850);
+    target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    window.setTimeout(queueScrollspy, reducedMotion ? 90 : 870);
+  });
+});
+
+window.addEventListener('scroll', queueScrollspy, { passive: true });
+window.addEventListener('resize', queueScrollspy);
+window.addEventListener('popstate', queueScrollspy);
+queueScrollspy();
+
+const sessionToggle = $('session-toggle');
+const sessionPopover = $('session-popover');
+function closeSessionPopover() {
+  sessionPopover.hidden = true;
+  sessionToggle.setAttribute('aria-expanded', 'false');
+}
+sessionToggle.addEventListener('click', () => {
+  const opening = sessionPopover.hidden;
+  sessionPopover.hidden = !opening;
+  sessionToggle.setAttribute('aria-expanded', String(opening));
+});
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.session-menu')) closeSessionPopover();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !sessionPopover.hidden) {
+    closeSessionPopover();
+    sessionToggle.focus();
+  }
+});
+$('session-privacy-link').addEventListener('click', (event) => {
+  event.preventDefault();
+  closeSessionPopover();
+  const privacy = $('privacy-popover');
+  privacy.open = true;
+  privacy.querySelector('summary').focus();
+});
+
 
 async function loadDashboard() {
   try {
